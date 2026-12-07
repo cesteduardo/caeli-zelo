@@ -138,6 +138,14 @@ Z = {
     },
 }
 
+def _logo(nome):
+    svg = (pathlib.Path(__file__).resolve().parent / nome).read_text(encoding='utf-8')
+    return svg.replace('fill="var(--ouro, #D1A541)"', 'class="ouro" fill="#D1A541"').replace('role="img" aria-label="Caeli"', 'aria-hidden="true" focusable="false"').replace('role="img" aria-label="Caeli Odontologia e Estética"', 'aria-hidden="true" focusable="false"')
+
+
+LOGO_H = _logo('logo-inline-horizontal.svg')
+LOGO_V = _logo('logo-inline-vertical.svg')
+
 SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 
 
@@ -187,7 +195,7 @@ def pagina(lg):
         fotos = ''.join(foto(fid, ori, c['titulo'], t, r, 'd-' + tr['id']) for fid, ori in tr['fotos'])
         caio = ''
         if tr.get('caio'):
-            caio = (f'<div class="caio"><img class="caio__foto" src="{r}assets/img/dr-caio.webp" alt="{e(t["alt_caio"])}" width="520" height="1039" loading="lazy">'
+            caio = (f'<div class="caio"><img class="caio__foto" src="{r}assets/img/dr-caio.webp" alt="{e(t["alt_caio"])}" width="838" height="1045" loading="lazy">'
                     f'<div><p class="caio__rot">{e(t["caio_rot"])}</p><h4>{e(t["caio_nome"])}</h4><p class="caio__cro">{e(t["caio_cro"])}</p>'
                     + ''.join(f'<p>{e(p)}</p>' for p in t['caio_txt']) + '</div></div>')
         fichas.append(
@@ -228,7 +236,7 @@ def pagina(lg):
 
     eliete_nome = 'Dra. Eliete Germana' if lg == 'pt' else 'Dr. Eliete Germana'
     d1, p1 = prof('eliete', eliete_nome, 'CRO 160065', z['eliete_role'], 'dra-sentada.webp', 1000, 1500, [z['eliete_bio']], z['eliete_tags'], '50% 22%')
-    d2, p2 = prof('caio', t['caio_nome'], 'CRO 153891', z['caio_role'], 'dr-caio.webp', 520, 1039, t['caio_txt'], z['caio_tags'], '50% 14%')
+    d2, p2 = prof('caio', t['caio_nome'], 'CRO 153891', z['caio_role'], 'dr-caio.webp', 838, 1045, t['caio_txt'], z['caio_tags'], '50% 30%')
 
     nav_rod = ''.join(f'<li><a href="#{i}">{e(n)}</a></li>' for i, n in z['nav'])
 
@@ -270,6 +278,7 @@ def pagina(lg):
 <meta property="og:image:height" content="525">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{r}assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{r}assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap">
@@ -282,8 +291,8 @@ def pagina(lg):
 
 <header class="topbar" id="topbar">
   <div class="island">
-    <a class="brand" href="#top" aria-label="Caeli">Caeli</a>
-    <nav class="nav" aria-label="{t['rod_nav']}">{nav}</nav>
+    <a class="brand" href="#top" aria-label="Caeli">{LOGO_H}</a>
+    <nav class="nav liquido" aria-label="{t['rod_nav']}"><span class="gota" aria-hidden="true"></span>{nav}</nav>
     <span class="now" aria-hidden="true"><span id="nowLabel">{z['inicio']}</span></span>
     <div class="top-actions">
       {idioma}{tema}
@@ -303,6 +312,7 @@ def pagina(lg):
 
 <main id="conteudo">
 <header class="hero wrap" id="top" data-name="{z['inicio']}">
+  <div class="hero__fundo" aria-hidden="true"><img src="{r}assets/img/fachada.webp" alt="" width="523" height="650" fetchpriority="low"></div>
   <div class="hero__top reveal">
     <p class="eyebrow">{z['eyebrow']}</p>
     <span class="status"><i></i>{z['status']}</span>
@@ -326,7 +336,7 @@ def pagina(lg):
       <p class="eyebrow">{z['sobre_eyebrow']}</p>
       <p class="about__lead">{z['sobre_lead']} <span>{z['sobre_lead2']}</span></p>
       <p class="small">{z['sobre_txt']}</p>
-      <img class="about__foto" src="{r}assets/img/atendimento.webp" alt="{e(t['alt_1'])}" width="492" height="715" loading="lazy">
+      <figure class="about__foto"><img src="{r}assets/img/atendimento.webp" alt="{e(t['alt_1'])}" width="492" height="715" loading="lazy"></figure>
     </div>
     <div class="card steps reveal">
       <h4>{z['como']}</h4>
@@ -341,13 +351,13 @@ def pagina(lg):
     <h2 class="reveal">{z['trat_h']}<sup>{len(TRATAMENTOS):02d}</sup></h2>
     <p class="head__note reveal">{z['trat_nota']}</p>
   </div>
-  <div class="index">{''.join(linhas)}</div>
+  <div class="index liquido"><span class="gota" aria-hidden="true"></span>{''.join(linhas)}</div>
 </section>
 
 <section class="section wrap" id="resultados" data-name="{z['nav'][2][1]}">
   <div class="section__head">
     <h2 class="reveal">{z['res_h']}<sup id="resCount">{len(RESULTADOS):02d}</sup></h2>
-    <div class="filters reveal" role="group" aria-label="{z['res_h']}">{filtros}</div>
+    <div class="filters liquido reveal" role="group" aria-label="{z['res_h']}"><span class="gota" aria-hidden="true"></span>{filtros}</div>
   </div>
   <div class="galeria" data-galeria>
     <ul class="galeria__grade" tabindex="0">{res}</ul>
@@ -385,7 +395,7 @@ def pagina(lg):
   </div>
 
   <div class="contact reveal" id="agendar">
-    <p class="contact__marca">Caeli</p>
+    <p class="contact__marca" aria-label="Caeli">{LOGO_H}</p>
     <h2>{z['ag_h']} <em>{z['ag_em']}</em></h2>
     <div class="contact__row">
       <p>{z['ag_p']}</p>
@@ -400,11 +410,16 @@ def pagina(lg):
 
 <footer class="foot">
   <div class="wrap">
-    <div class="foot__grid">
-      <div class="foot__brand"><p class="brand brand--rod">Caeli</p><p>{t['rod_desc']}</p><p class="foot__resp">{t['rod_resp']}</p></div>
-      <div><h4>{t['rod_nav']}</h4><ul>{nav_rod}</ul></div>
-      <div><h4>{t['rod_contato']}</h4><ul><li><a href="{zap_geral}" target="_blank" rel="noopener">WhatsApp {TEL}</a></li><li><a href="{MAPS}" target="_blank" rel="noopener">{e(ENDERECO)}</a></li></ul></div>
+    <div class="foot__topo">
+      <a class="foot__logo" href="#top" aria-label="Caeli">{LOGO_V}</a>
+      <p class="foot__desc">{t['rod_desc']}</p>
     </div>
+    <nav class="foot__nav" aria-label="{t['rod_nav']}"><ul>{nav_rod}</ul></nav>
+    <ul class="foot__contato" aria-label="{t['rod_contato']}">
+      <li><a href="{zap_geral}" target="_blank" rel="noopener">{ICO['zap']}WhatsApp {TEL}</a></li>
+      <li><a href="{MAPS}" target="_blank" rel="noopener">{e(ENDERECO)}</a></li>
+    </ul>
+    <p class="foot__resp">{t['rod_resp']}</p>
     <div class="foot__base">
       <span>{t['direitos']}</span>
       <span class="credito">{t['credito']} <a href="https://grbrands.com.br" target="_blank" rel="noopener">{GR_ICO}<b>GR Brands</b><i>.</i></a></span>

@@ -8,7 +8,7 @@
   const TX = window.CAELI || {};
 
   // chave claro/escuro
-  const chave = $('[data-tema]');
+  const chave = $('button[data-tema]');
   const pintarChave = () => {
     const escuro = doc.dataset.tema === 'escuro';
     chave.setAttribute('aria-checked', String(escuro));
@@ -32,12 +32,80 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  /* gota de vidro: mola k=260 c=24 (a mesma da versão 1), estica com a velocidade.
+     Pela rolagem ela só troca de lugar; correr, só no clique (ou no cursor, nos tratamentos). */
+  const fazerGota = barra => {
+    const el = $('.gota', barra);
+    const est = { x: 0, y: 0, w: 0, h: 0, vx: 0, vy: 0, vw: 0, vh: 0, tx: 0, ty: 0, tw: 0, th: 0, o: 0, quadro: 0, ultimo: 0, atual: null };
+    const pintar = () => {
+      const vx = Math.min(Math.abs(est.vx) / 2600, .2), vy = Math.min(Math.abs(est.vy) / 2600, .08);
+      barra.style.setProperty('--gx', est.x.toFixed(2) + 'px');
+      barra.style.setProperty('--gy', est.y.toFixed(2) + 'px');
+      barra.style.setProperty('--gw', Math.max(0, est.w).toFixed(2) + 'px');
+      barra.style.setProperty('--gh', Math.max(0, est.h).toFixed(2) + 'px');
+      barra.style.setProperty('--gsx', (1 + vx - vy * .5).toFixed(4));
+      barra.style.setProperty('--gsy', (1 + vy - vx * .55).toFixed(4));
+      barra.style.setProperty('--go', String(est.o));
+    };
+    const passo = agora => {
+      const dt = Math.min((agora - (est.ultimo || agora)) / 1000, 1 / 30);
+      est.ultimo = agora;
+      const k = 260, c = 24;
+      for (const [p, v, t] of [['x', 'vx', 'tx'], ['y', 'vy', 'ty'], ['w', 'vw', 'tw'], ['h', 'vh', 'th']]) {
+        est[v] += (k * (est[t] - est[p]) - c * est[v]) * dt;
+        est[p] += est[v] * dt;
+      }
+      pintar();
+      const parado = ['x', 'y', 'w', 'h'].every(p => Math.abs(est['t' + p] - est[p]) < .3) && Math.abs(est.vx) < 4 && Math.abs(est.vy) < 4;
+      if (parado) {
+        ['x', 'y', 'w', 'h'].forEach(p => { est[p] = est['t' + p]; est['v' + p] = 0; });
+        pintar(); est.quadro = 0; est.ultimo = 0; return;
+      }
+      est.quadro = requestAnimationFrame(passo);
+    };
+    const ir = (alvo, correr) => {
+      est.atual = alvo;
+      if (!alvo) { est.o = 0; pintar(); return; }
+      est.tx = alvo.offsetLeft; est.ty = alvo.offsetTop; est.tw = alvo.offsetWidth; est.th = alvo.offsetHeight;
+      if (!correr || calmo || !est.o) {
+        if (est.quadro) { cancelAnimationFrame(est.quadro); est.quadro = 0; est.ultimo = 0; }
+        ['x', 'y', 'w', 'h'].forEach(p => { est[p] = est['t' + p]; est['v' + p] = 0; });
+        est.o = 1; pintar(); return;
+      }
+      est.o = 1;
+      if (!est.quadro) est.quadro = requestAnimationFrame(passo);
+    };
+    if (el) barra.classList.add('liquido--vivo');
+    new ResizeObserver(() => ir(est.atual, false)).observe(barra);
+    return { ir, est };
+  };
+
   // seção atual: acende no menu e dá nome à ilha (celular)
   const nowLabel = $('#nowLabel');
   const navLinks = $$('.nav a, .dlink');
-  let atual = '';
-  const setNow = (nome, id) => {
+  const nav = $('.nav');
+  const gotaNav = fazerGota(nav);
+  const linksNav = $$('a', nav);
+  let atual = '', travado = 0, secaoAtual = '';
+  const marcarNav = id => {
+    secaoAtual = id;
     navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === `#${id}`));
+    if (!travado) {
+      const a = linksNav.find(x => x.getAttribute('href') === `#${id}`) || null;
+      if (a !== gotaNav.est.atual) gotaNav.ir(a, false);
+    }
+  };
+  // clique no menu: a gota corre até o item enquanto a página rola
+  const destravar = () => { travado = 0; marcarNav(secaoAtual); };
+  linksNav.forEach(a => a.addEventListener('click', () => {
+    gotaNav.ir(a, true);
+    clearTimeout(travado);
+    travado = setTimeout(destravar, 1400);
+  }));
+  addEventListener('scrollend', () => { if (travado) { clearTimeout(travado); destravar(); } });
+  addEventListener('wheel', () => { if (travado) { clearTimeout(travado); destravar(); } }, { passive: true });
+  const setNow = (nome, id) => {
+    marcarNav(id);
     if (nome === atual) return;
     atual = nome;
     nowLabel.classList.add('swap');
@@ -47,6 +115,8 @@
     if (e.isIntersecting) setNow(e.target.dataset.name, e.target.id);
   }), { rootMargin: '-45% 0px -50% 0px' });
   $$('[data-name]').forEach(sec => secIo.observe(sec));
+  // o herói não tem item no menu: perto do topo a gota some
+  addEventListener('scroll', () => { if (scrollY < innerHeight * .4 && secaoAtual !== 'top' && !travado) marcarNav('top'); }, { passive: true });
 
   // menu do celular
   const menuBtn = $('#menuBtn');
@@ -95,6 +165,7 @@
   const count = $('#resCount');
   const mais = $('[data-mais]');
   const grade = $('.galeria__grade');
+  const gotaFiltros = fazerGota($('.filters'));
   let todos = false;
   const LIMITE = itens.filter(i => !i.hasAttribute('data-extra')).length;
   const filtrar = (f, inicial) => {
@@ -102,6 +173,7 @@
     const ativo = btns.find(x => x.dataset.f === f);
     const bar = ativo.parentElement;
     const ra = ativo.getBoundingClientRect(), rb = bar.getBoundingClientRect();
+    gotaFiltros.ir(ativo, !inicial);
     if (!inicial) bar.scrollBy({ left: ra.left - rb.left - (rb.width - ra.width) / 2, behavior: calmo ? 'auto' : 'smooth' });
     let n = 0;
     itens.forEach(d => {
@@ -136,6 +208,17 @@
   };
   $('[data-ant]').addEventListener('click', () => passoCarrossel(-1));
   $('[data-prox]').addEventListener('click', () => passoCarrossel(1));
+
+  // tratamentos: com mouse, a gota segue o cursor de linha em linha
+  const indice = $('.index.liquido');
+  if (indice && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const gotaIdx = fazerGota(indice);
+    const linhas = $$('.index__row', indice);
+    const sob = r => { linhas.forEach(x => x.classList.toggle('sob', x === r)); gotaIdx.ir(r, true); };
+    linhas.forEach(r => { r.addEventListener('pointerenter', () => sob(r)); r.addEventListener('focus', () => sob(r)); });
+    indice.addEventListener('pointerleave', () => { linhas.forEach(x => x.classList.remove('sob')); gotaIdx.est.o = 0; gotaIdx.ir(null); });
+    indice.addEventListener('focusout', e => { if (!indice.contains(e.relatedTarget)) { linhas.forEach(x => x.classList.remove('sob')); gotaIdx.ir(null); } });
+  } else if (indice) indice.classList.remove('liquido');
 
   // pop-ups centrais: fichas de tratamento, perfis e visor
   const abrir = dlg => { if (!dlg.open) dlg.showModal(); doc.style.overflow = 'hidden'; };
