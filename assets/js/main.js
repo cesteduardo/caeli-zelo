@@ -209,23 +209,37 @@
   $('[data-ant]').addEventListener('click', () => passoCarrossel(-1));
   $('[data-prox]').addEventListener('click', () => passoCarrossel(1));
 
-  // tratamentos: com mouse, a gota segue o cursor de linha em linha
+  // tratamentos: com mouse, o destaque desliza de uma linha para a outra (sem mola, sem esticar)
   const indice = $('.index.liquido');
   if (indice && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const gotaIdx = fazerGota(indice);
     const linhas = $$('.index__row', indice);
-    const sob = r => { linhas.forEach(x => x.classList.toggle('sob', x === r)); gotaIdx.ir(r, true); };
-    linhas.forEach(r => { r.addEventListener('pointerenter', () => sob(r)); r.addEventListener('focus', () => sob(r)); });
-    indice.addEventListener('pointerleave', () => { linhas.forEach(x => x.classList.remove('sob')); gotaIdx.est.o = 0; gotaIdx.ir(null); });
-    indice.addEventListener('focusout', e => { if (!indice.contains(e.relatedTarget)) { linhas.forEach(x => x.classList.remove('sob')); gotaIdx.ir(null); } });
+    let marcada = null;
+    const marcar = r => {
+      linhas.forEach(x => x.classList.toggle('sob', x === r));
+      if (!r) { indice.classList.remove('marcado'); marcada = null; return; }
+      const primeira = !marcada || calmo;
+      if (primeira) indice.classList.add('sem-trans');
+      indice.style.setProperty('--gx', r.offsetLeft + 'px');
+      indice.style.setProperty('--gy', r.offsetTop + 'px');
+      indice.style.setProperty('--gw', r.offsetWidth + 'px');
+      indice.style.setProperty('--gh', r.offsetHeight + 'px');
+      if (primeira) { void indice.offsetWidth; indice.classList.remove('sem-trans'); }
+      indice.classList.add('marcado');
+      marcada = r;
+    };
+    linhas.forEach(r => { r.addEventListener('pointerenter', () => marcar(r)); r.addEventListener('focus', () => marcar(r)); });
+    indice.addEventListener('pointerleave', () => { if (!indice.contains(document.activeElement)) marcar(null); });
+    indice.addEventListener('focusout', e => { if (!indice.contains(e.relatedTarget)) marcar(null); });
+    new ResizeObserver(() => { if (marcada) { const r = marcada; marcada = null; marcar(r); } }).observe(indice);
   } else if (indice) indice.classList.remove('liquido');
 
   // pop-ups centrais: fichas de tratamento, perfis e visor
   const abrir = dlg => { if (!dlg.open) dlg.showModal(); doc.style.overflow = 'hidden'; };
   $$('dialog').forEach(dlg => {
     dlg.addEventListener('close', () => { if (!$$('dialog[open]').length) doc.style.overflow = ''; });
-    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-    $$('[data-fecha]', dlg).forEach(b => b.addEventListener('click', () => dlg.close()));
+    const fechar = () => (dlg.fechar ? dlg.fechar() : dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) fechar(); });
+    $$('[data-fecha]', dlg).forEach(b => b.addEventListener('click', fechar));
   });
   $$('[data-abre]').forEach(el => {
     const ir = () => abrir(document.getElementById(el.dataset.abre));
@@ -233,23 +247,81 @@
     if (el.tagName !== 'BUTTON') el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } });
   });
 
+  // visor de fotos: a caixa tem o tamanho da foto, fica no centro e cresce a partir da miniatura
   const lb = $('#lb');
   const lbImg = $('[data-lb-img]', lb), lbLeg = $('[data-lb-leg]', lb), lbNum = $('[data-lb-num]', lb);
   const lbA = $('[data-lb-a]', lb), lbD = $('[data-lb-d]', lb);
-  let grupo = [], idx = 0;
+  const lbCab = $('.lb__cab', lb), lbPe = $('.dlg__pe', lb), lbFig = $('.lb__fig', lb);
+  const EASE = 'cubic-bezier(.22,.8,.24,1)';
+  let grupo = [], idx = 0, fechando = false;
+  const medir = () => {
+    const f = grupo[idx];
+    if (!f) return;
+    const w = +f.dataset.w || 1080, h = +f.dataset.h || 1080;
+    const cel = innerWidth < 700, m = cel ? 8 : 28, pad = cel ? 8 : 12;
+    const cromo = lbCab.offsetHeight + lbPe.offsetHeight + pad;
+    const s = Math.min((innerWidth - 2 * m - 2 * pad) / w, (innerHeight - 2 * m - cromo) / h, 1);
+    const fw = Math.round(w * s), fh = Math.round(h * s);
+    lb.style.setProperty('--fig-w', fw + 'px');
+    lb.style.setProperty('--fig-h', fh + 'px');
+    lb.style.setProperty('--lb-w', Math.min(Math.max(fw + 2 * pad, cel ? innerWidth - 2 * m : 440), innerWidth - 2 * m) + 'px');
+  };
+  const miniatura = f => { const i = $('img', f); return i ? (i.currentSrc || i.src) : ''; };
   const mostrar = i => {
     idx = (i + grupo.length) % grupo.length;
-    const f = grupo[idx], ori = f.dataset.ori;
-    lbImg.src = f.dataset.src;
-    lbImg.alt = f.dataset.leg;
+    const f = grupo[idx], ori = f.dataset.ori, src = f.dataset.src;
     lbLeg.textContent = f.dataset.leg;
-    lbNum.textContent = `${idx + 1} / ${grupo.length}`;
+    lbNum.innerHTML = `<b>${idx + 1}</b> / ${grupo.length}`;
+    lbImg.alt = f.dataset.leg;
     [lbA, lbD].forEach(tag => { tag.className = 'tag ' + (tag === lbA ? 'tag--a' : 'tag--d') + (ori ? ' tag--' + ori : ''); tag.style.display = ori ? 'block' : 'none'; });
+    const mini = miniatura(f);
+    lbFig.style.setProperty('--fig-bg', mini ? `url("${mini}")` : 'none');
+    if (lbImg.getAttribute('src') !== src) {
+      lbImg.classList.add('carregando');
+      const nova = new Image();
+      nova.src = src;
+      (nova.decode ? nova.decode() : Promise.resolve()).catch(() => {}).then(() => {
+        if (grupo[idx] !== f) return;
+        lbImg.src = src;
+        lbImg.classList.remove('carregando');
+      });
+    }
+    if (lb.open) medir();
+    // a vizinha já fica carregada
+    [idx + 1, idx - 1].forEach(k => { const g = grupo[(k + grupo.length) % grupo.length]; if (g) new Image().src = g.dataset.src; });
   };
+  // leva a caixa da miniatura até o centro (ou de volta), com a foto casando com a miniatura
+  const voo = (f, ida) => {
+    const t = f.getBoundingClientRect(), r = lbFig.getBoundingClientRect(), d = lb.getBoundingClientRect();
+    const naTela = t.width > 0 && t.bottom > 0 && t.top < innerHeight && t.right > 0 && t.left < innerWidth && !f.closest('dialog:not([open])');
+    lb.style.transformOrigin = `${r.left - d.left + r.width / 2}px ${r.top - d.top + r.height / 2}px`;
+    const longe = naTela
+      ? `translate(${t.left + t.width / 2 - (r.left + r.width / 2)}px,${t.top + t.height / 2 - (r.top + r.height / 2)}px) scale(${Math.max(t.width / r.width, t.height / r.height)})`
+      : 'translateY(18px) scale(.96)';
+    const quadros = ida
+      ? [{ transform: longe, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }]
+      : [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .6 }, { transform: longe, opacity: 0 }];
+    return lb.animate(quadros, { duration: ida ? 520 : 380, easing: ida ? EASE : 'cubic-bezier(.4,0,.6,1)' });
+  };
+  lb.fechar = () => {
+    if (fechando || !lb.open) return;
+    const f = grupo[idx];
+    if (calmo || !f) { lb.close(); return; }
+    fechando = true;
+    lb.classList.add('fechando');
+    lb.classList.remove('pronto');
+    const fim = () => { lb.close(); lb.classList.remove('fechando'); fechando = false; };
+    voo(f, false).finished.then(fim, fim);
+  };
+  lb.addEventListener('cancel', e => { e.preventDefault(); lb.fechar(); });
   $$('.foto[data-lb]').forEach(f => f.addEventListener('click', () => {
     grupo = $$(`.foto[data-lb="${f.dataset.lb}"]`).filter(x => !x.closest('[hidden]'));
+    lb.classList.remove('pronto');
     mostrar(grupo.indexOf(f));
     abrir(lb);
+    medir();
+    if (!calmo) voo(f, true);
+    requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('pronto')));
   }));
   $('[data-lb-ant]', lb).addEventListener('click', () => mostrar(idx - 1));
   $('[data-lb-prox]', lb).addEventListener('click', () => mostrar(idx + 1));
@@ -265,15 +337,7 @@
     if (Math.abs(dx) > 48) mostrar(idx + (dx < 0 ? 1 : -1));
     x0 = null;
   });
-  const posicionarTags = () => {
-    const r = lbImg.getBoundingClientRect(), p = lbImg.parentElement.getBoundingClientRect();
-    lb.style.setProperty('--img-l', (r.left - p.left) + 'px');
-    lb.style.setProperty('--img-t', (r.top - p.top) + 'px');
-    lb.style.setProperty('--img-r', (p.right - r.right) + 'px');
-    lb.style.setProperty('--img-b', (p.bottom - r.bottom) + 'px');
-  };
-  lbImg.addEventListener('load', posicionarTags);
-  addEventListener('resize', () => { if (lb.open) posicionarTags(); });
+  addEventListener('resize', () => { if (lb.open) medir(); });
 
   // link direto para uma ficha ou perfil (a página de links usa #d-implantes, #p-eliete...)
   const abrirPeloEndereco = () => {
@@ -286,6 +350,18 @@
   abrirPeloEndereco();
   addEventListener('hashchange', abrirPeloEndereco);
 
+  // formulário: a barra dourada no topo mostra quanto já foi respondido
+  const formProg = $('#form .form__prog');
+  if (formProg) {
+    const fm = $('#form');
+    const progresso = () => {
+      const n = [fm.elements.nome.value.trim().length > 1, fm.elements.whatsapp.value.replace(/[^0-9]/g, '').length >= 10,
+        ...['trat', 'quando', 'hora'].map(g => !!$(`input[name="${g}"]:checked`, fm))].filter(Boolean).length;
+      formProg.style.setProperty('--p', n / 5);
+    };
+    fm.addEventListener('input', progresso);
+    fm.addEventListener('change', progresso);
+  }
   /* ---------- formulário qualificador (padrão GR 2) ---------- */
   const form = $('#form');
   if (!form) return;

@@ -167,6 +167,17 @@ LOGO_H = _logo('logo-inline-horizontal.svg')
 LOGO_V = _logo('logo-inline-vertical.svg')
 
 LAZY = ' loading="lazy"'
+
+
+def _medidas():
+    """largura e altura das fotos grandes (r-*.webp), para o visor abrir já no tamanho final"""
+    import subprocess
+    out = subprocess.run(['magick', 'identify', '-format', '%t %w %h\\n', *sorted(map(str, (RAIZ / 'assets/img/res').glob('r-*.webp')))],
+                         capture_output=True, text=True, check=True).stdout
+    return {l.split()[0][2:]: (int(l.split()[1]), int(l.split()[2])) for l in out.splitlines() if l.strip()}
+
+
+MEDIDAS = _medidas()
 SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 
 
@@ -180,7 +191,8 @@ def zap(txt):
 
 def foto(fid, ori, leg, t, r, grupo, extra=''):
     tags = (f'<span class="tag tag--a tag--{ori}">{t["antes"]}</span><span class="tag tag--d tag--{ori}">{t["depois"]}</span>') if ori else ''
-    return (f'<button type="button" class="foto" data-lb="{grupo}" data-src="{r}assets/img/res/r-{fid}.webp" data-ori="{ori}" data-leg="{e(leg)}" aria-label="{t["ampliar"]}: {e(leg)}"{extra}>'
+    w, h = MEDIDAS.get(fid, (1080, 1080))
+    return (f'<button type="button" class="foto" data-lb="{grupo}" data-src="{r}assets/img/res/r-{fid}.webp" data-w="{w}" data-h="{h}" data-ori="{ori}" data-leg="{e(leg)}" aria-label="{t["ampliar"]}: {e(leg)}"{extra}>'
             f'<img src="{r}assets/img/res/t-{fid}.webp" alt="{e(leg)}" loading="lazy" decoding="async">{tags}</button>')
 
 
@@ -262,7 +274,7 @@ def pagina(lg):
     def opcoes(nome, rotulo, itens):
         ops = ''.join(f'<label class="opcao"><input type="radio" name="{nome}" value="{e(o)}"><span>{e(o)}</span></label>' for o in itens)
         return (f'<fieldset class="campo campo--opcoes" aria-describedby="e-{nome}"><legend>{e(rotulo)}</legend>'
-                f'<div class="opcoes">{ops}</div><p class="erro" id="e-{nome}" aria-live="polite"></p></fieldset>')
+                f'<div class="opcoes" data-n="{len(itens)}">{ops}</div><p class="erro" id="e-{nome}" aria-live="polite"></p></fieldset>')
 
     nav_rod = ''.join(f'<li><a href="#{i}">{e(n)}</a></li>' for i, n in z['nav'])
 
@@ -420,6 +432,7 @@ def pagina(lg):
       </div>
     </aside>
     <form class="card form reveal" id="form" novalidate data-planilha="{PLANILHA}">
+      <div class="form__prog" aria-hidden="true"><i></i></div>
       <div class="form__linha">
         <div class="campo"><label for="f-nome">{t['f_nome']}</label>
           <input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="80" placeholder="{e(t['f_nome_ph'])}" required aria-describedby="e-nome">
@@ -496,7 +509,7 @@ def pagina(lg):
   <div class="lb__palco"><button type="button" class="round lb__ant" data-lb-ant aria-label="{t['ant']}">{ICO['ant']}</button>
     <figure class="lb__fig"><img alt="" data-lb-img><span class="tag tag--a" data-lb-a>{t['antes']}</span><span class="tag tag--d" data-lb-d>{t['depois']}</span></figure>
     <button type="button" class="round lb__prox" data-lb-prox aria-label="{t['prox']}">{ICO['prox']}</button></div>
-  <div class="dlg__pe"><span>{t['lb_dica']}</span><kbd>{t['esc']}</kbd></div>
+  <div class="dlg__pe"><span class="so-mouse">{t['lb_dica']}</span><span class="so-toque">{t['lb_dica_toque']}</span><kbd>{t['esc']}</kbd></div>
 </dialog>
 
 <script>window.CAELI={json.dumps(tx, ensure_ascii=False)};</script>
