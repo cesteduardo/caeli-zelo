@@ -24,9 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap">
+<link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
 <script>try{if(localStorage.getItem('caeli-zelo-tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(_){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dentist", "name": "Caeli", "description": "Cosmetic dentistry, implants and facial harmonization with Dr. Eliete Germana (CRO 160065), on Rua Cardoso de Almeida, Perdizes, São Paulo.", "url": "https://cesteduardo.github.io/caeli-zelo/en/", "image": "https://cesteduardo.github.io/caeli-zelo/assets/img/og.jpg", "telephone": "+55 11 92113-7835", "address": {"@type": "PostalAddress", "streetAddress": "R. Cardoso de Almeida, 928", "addressLocality": "São Paulo", "addressRegion": "SP", "postalCode": "05013-001", "addressCountry": "BR"}, "employee": [{"@type": "Person", "name": "Eliete Germana", "jobTitle": "Cirurgiã-dentista"}, {"@type": "Person", "name": "Caio Freitas", "jobTitle": "Cirurgião-dentista"}], "availableService": [{"@type": "MedicalProcedure", "name": "Facial harmonization"}, {"@type": "MedicalProcedure", "name": "Cosmetic dentistry"}, {"@type": "MedicalProcedure", "name": "Aesthetic restorations"}, {"@type": "MedicalProcedure", "name": "Dental implants"}, {"@type": "MedicalProcedure", "name": "Oral surgery"}, {"@type": "MedicalProcedure", "name": "Dental prostheses"}]}</script>
@@ -57,7 +55,7 @@
 
 <main id="conteudo">
 <header class="hero wrap" id="top" data-name="Home">
-  <div class="hero__fundo" aria-hidden="true"><img src="../assets/img/fachada.webp" alt="" width="523" height="650" fetchpriority="low"></div>
+  <div class="hero__fundo" aria-hidden="true"><img src="../assets/img/fachada-fundo.webp" alt="" width="640" height="456" fetchpriority="low" decoding="async"></div>
   <div class="hero__top reveal">
     <p class="eyebrow">Caeli · Perdizes, São Paulo, Brazil</p>
     <span class="status"><i></i>Consultations via WhatsApp</span>
@@ -73,7 +71,7 @@
   </div>
 </header>
 
-<div class="mq reveal" aria-hidden="true"><div class="mq__track"><div class="mq__item" style="--r:0.6667"><img src="../assets/img/dra-retrato.webp" alt="" decoding="async" style="object-position:50% 18%"></div><div class="mq__item" style="--r:0.68"><img src="../assets/img/res/r-7cfa64.webp" alt="" decoding="async" style="object-position:50% 30%"></div><div class="mq__item" style="--r:0.8"><img src="../assets/img/fachada.webp" alt="" decoding="async" style="object-position:50% 50%"></div><div class="mq__item" style="--r:0.6667"><img src="../assets/img/dra-sentada.webp" alt="" decoding="async" style="object-position:50% 18%"></div><div class="mq__item" style="--r:1.08"><img src="../assets/img/res/r-f7b0c4.webp" alt="" decoding="async" style="object-position:50% 50%"></div><div class="mq__item" style="--r:1"><img src="../assets/img/res/r-63b8aa.webp" alt="" decoding="async" style="object-position:50% 50%"></div><div class="mq__item" style="--r:1.1"><img src="../assets/img/res/r-a49eba.webp" alt="" decoding="async" style="object-position:50% 40%"></div></div></div>
+<div class="mq reveal" aria-hidden="true"><div class="mq__track"><div class="mq__item" style="--r:0.6667"><img src="../assets/img/dra-retrato.webp" alt="" decoding="async" style="object-position:50% 18%"></div><div class="mq__item" style="--r:0.68"><img src="../assets/img/res/r-7cfa64.webp" alt="" decoding="async" style="object-position:50% 30%"></div><div class="mq__item" style="--r:1.4"><img src="../assets/img/fachada.webp" alt="" decoding="async" loading="lazy" style="object-position:50% 50%"></div><div class="mq__item" style="--r:0.6667"><img src="../assets/img/dra-sentada.webp" alt="" decoding="async" loading="lazy" style="object-position:50% 18%"></div><div class="mq__item" style="--r:1.08"><img src="../assets/img/res/r-f7b0c4.webp" alt="" decoding="async" loading="lazy" style="object-position:50% 50%"></div><div class="mq__item" style="--r:1"><img src="../assets/img/res/r-63b8aa.webp" alt="" decoding="async" loading="lazy" style="object-position:50% 50%"></div><div class="mq__item" style="--r:1.1"><img src="../assets/img/res/r-a49eba.webp" alt="" decoding="async" loading="lazy" style="object-position:50% 40%"></div></div></div>
 
 <section class="section wrap" id="sobre" data-name="How it works">
   <div class="about">
@@ -81,12 +79,15 @@
       <p class="eyebrow">About Dr. Eliete Germana</p>
       <p class="about__lead">Experience in renowned clinics and more than 5,000 patients seen across Greater São Paulo. <span>Smiles that truly change lives.</span></p>
       <p class="small">Eliete Germana started in dentistry early, as an Oral Health Assistant, where her passion for caring for smiles was born. Today, as a dental surgeon, she works in general dentistry, rehabilitation and cosmetic dentistry, and is taking a postgraduate course in Orofacial Harmonization.</p>
-      <figure class="about__foto"><img src="../assets/img/atendimento.webp" alt="Dr. Eliete Germana applying botox to a patient" width="492" height="715" loading="lazy"></figure>
+      <p class="about__assina"><img src="../assets/img/dra-rosto-160.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><span><b>Dr. Eliete Germana</b>Dental surgeon · CRO 160065</span></p>
     </div>
-    <div class="card steps reveal">
-      <h4>How it works</h4>
-      <ol class="services"><li class="reveal"><b><i>01</i>Consultation</b> <span>human, attentive care</span></li><li class="reveal"><b><i>02</i>Personal plan</b> <span>focus on natural beauty</span></li><li class="reveal"><b><i>03</i>Treatment</b> <span>modern techniques, with comfort</span></li><li class="reveal"><b><i>04</i>Follow-up</b> <span>from the first visit to aftercare</span></li></ol>
-      <a class="btn btn--ink" href="https://wa.me/5511921137835?text=Hello%21%20I%20would%20like%20to%20book%20a%20consultation%20at%20Caeli." target="_blank" rel="noopener">Start with a consultation</a>
+    <div class="about__lado">
+      <div class="card steps reveal">
+        <h4>How it works</h4>
+        <ol class="services"><li class="reveal"><i>01</i><b>Consultation</b><span>human, attentive care</span></li><li class="reveal"><i>02</i><b>Personal plan</b><span>focus on natural beauty</span></li><li class="reveal"><i>03</i><b>Treatment</b><span>modern techniques, with comfort</span></li><li class="reveal"><i>04</i><b>Follow-up</b><span>from the first visit to aftercare</span></li></ol>
+        <a class="btn btn--ink" href="https://wa.me/5511921137835?text=Hello%21%20I%20would%20like%20to%20book%20a%20consultation%20at%20Caeli." target="_blank" rel="noopener">Start with a consultation</a>
+      </div>
+      <figure class="about__foto reveal"><img src="../assets/img/atendimento-quadro.webp" alt="Dr. Eliete Germana applying botox to a patient" width="488" height="557" loading="lazy" decoding="async"></figure>
     </div>
   </div>
 </section>
@@ -119,6 +120,40 @@
     <h2 class="reveal">Team<sup>02</sup></h2>
   </div>
   <div class="docs"><article class="doc reveal" tabindex="0" role="button" aria-haspopup="dialog" data-abre="p-eliete"><span class="doc__photo"><img src="../assets/img/dra-sentada.webp" alt="Dr. Eliete Germana" width="1000" height="1500" loading="lazy" style="object-position:50% 22%"></span><div class="doc__txt"><p class="doc__cro">CRO 160065</p><h3 class="doc__name">Dr. Eliete Germana</h3><p class="doc__role">Dental surgeon · General, restorative and cosmetic dentistry</p><ul class="chips"><li>Cosmetic dentistry</li><li>Facial harmonization</li><li>Restorations</li><li>Oral surgery</li><li>Prostheses</li></ul><span class="doc__mais">View profile<span class="index__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></div></article><article class="doc reveal" tabindex="0" role="button" aria-haspopup="dialog" data-abre="p-caio"><span class="doc__photo"><img src="../assets/img/dr-caio.webp" alt="Dr. Caio Freitas" width="838" height="1045" loading="lazy" style="object-position:50% 30%"></span><div class="doc__txt"><p class="doc__cro">CRO 153891</p><h3 class="doc__name">Dr. Caio Freitas</h3><p class="doc__role">Partner dental surgeon · Implant dentistry</p><ul class="chips"><li>Implants</li><li>Oral rehabilitation</li><li>Digital planning</li></ul><span class="doc__mais">View profile<span class="index__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></div></article></div>
+</section>
+
+<section class="section wrap" id="avaliacao" data-name="Consultation">
+  <div class="section__head">
+    <h2 class="reveal">Consultation</h2>
+    <p class="head__note reveal">Answer in a minute and continue on WhatsApp, with your message ready.</p>
+  </div>
+  <div class="qualif">
+    <aside class="card qualif__lado reveal">
+      <p class="eyebrow">Care via WhatsApp</p>
+      <p class="qualif__lead">Rather talk to the clinic directly?</p>
+      <p class="small">Message us on WhatsApp or call. A consultation is the first step of every treatment.</p>
+      <div class="qualif__acoes">
+        <a class="btn btn--ink" href="https://wa.me/5511921137835?text=Hello%21%20I%20would%20like%20to%20book%20a%20consultation%20at%20Caeli." target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.36A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.8.83-3-.2-.31a8.2 8.2 0 1 1 6.95 3.84Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.13-.16.24-.63.8-.77.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.72-1.33.08-.16.04-.3-.02-.43l-.75-1.82c-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.7 2.7 0 0 0-.85 2.02 4.7 4.7 0 0 0 1 2.5 10.8 10.8 0 0 0 4.13 3.65c1.54.66 2.14.72 2.91.6.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>Chat on WhatsApp</a>
+        <a class="btn btn--soft" href="tel:+5511921137835">Call · (11) 92113-7835</a>
+      </div>
+    </aside>
+    <form class="card form reveal" id="form" novalidate data-planilha="">
+      <div class="form__linha">
+        <div class="campo"><label for="f-nome">Your name</label>
+          <input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="80" placeholder="First and last name" required aria-describedby="e-nome">
+          <p class="erro" id="e-nome" aria-live="polite"></p></div>
+        <div class="campo"><label for="f-tel">WhatsApp</label>
+          <input id="f-tel" name="whatsapp" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="16" placeholder="(11) 99999-9999" required aria-describedby="e-tel">
+          <p class="erro" id="e-tel" aria-live="polite"></p></div>
+      </div>
+      <fieldset class="campo campo--opcoes" aria-describedby="e-trat"><legend>I am interested in</legend><div class="opcoes"><label class="opcao"><input type="radio" name="trat" value="Facial harmonization"><span>Facial harmonization</span></label><label class="opcao"><input type="radio" name="trat" value="Cosmetic dentistry"><span>Cosmetic dentistry</span></label><label class="opcao"><input type="radio" name="trat" value="Aesthetic restorations"><span>Aesthetic restorations</span></label><label class="opcao"><input type="radio" name="trat" value="Dental implants"><span>Dental implants</span></label><label class="opcao"><input type="radio" name="trat" value="Oral surgery"><span>Oral surgery</span></label><label class="opcao"><input type="radio" name="trat" value="Dental prostheses"><span>Dental prostheses</span></label><label class="opcao"><input type="radio" name="trat" value="Not sure yet"><span>Not sure yet</span></label></div><p class="erro" id="e-trat" aria-live="polite"></p></fieldset>
+      <fieldset class="campo campo--opcoes" aria-describedby="e-quando"><legend>When would you like to start?</legend><div class="opcoes"><label class="opcao"><input type="radio" name="quando" value="As soon as possible"><span>As soon as possible</span></label><label class="opcao"><input type="radio" name="quando" value="This month"><span>This month</span></label><label class="opcao"><input type="radio" name="quando" value="In the next few months"><span>In the next few months</span></label><label class="opcao"><input type="radio" name="quando" value="Just researching"><span>Just researching</span></label></div><p class="erro" id="e-quando" aria-live="polite"></p></fieldset>
+      <fieldset class="campo campo--opcoes" aria-describedby="e-hora"><legend>Best time to reach you</legend><div class="opcoes"><label class="opcao"><input type="radio" name="hora" value="Morning"><span>Morning</span></label><label class="opcao"><input type="radio" name="hora" value="Afternoon"><span>Afternoon</span></label><label class="opcao"><input type="radio" name="hora" value="Evening"><span>Evening</span></label></div><p class="erro" id="e-hora" aria-live="polite"></p></fieldset>
+      <button class="btn btn--ink btn--cheio form__enviar" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.36A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.8.83-3-.2-.31a8.2 8.2 0 1 1 6.95 3.84Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.13-.16.24-.63.8-.77.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.72-1.33.08-.16.04-.3-.02-.43l-.75-1.82c-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.7 2.7 0 0 0-.85 2.02 4.7 4.7 0 0 0 1 2.5 10.8 10.8 0 0 0 4.13 3.65c1.54.66 2.14.72 2.91.6.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>Send and open WhatsApp</button>
+      <p class="form__nota">We only use your details to talk to you about your consultation.</p>
+      <p class="form__ok" role="status" hidden><b>Done!</b> We opened WhatsApp with your message. If it did not open, <a data-zap-ok href="https://wa.me/5511921137835?text=Hello%21%20I%20would%20like%20to%20book%20a%20consultation%20at%20Caeli." target="_blank" rel="noopener">tap here.</a></p>
+    </form>
+  </div>
 </section>
 
 <section class="section wrap" id="localizacao" data-name="Location">
@@ -182,7 +217,7 @@
   <div class="dlg__pe"><span>Use the arrow keys to browse</span><kbd>Esc to close</kbd></div>
 </dialog>
 
-<script>window.CAELI={"ant": "Previous", "prox": "Next", "fechar": "Close", "menu_abrir": "Open menu", "menu_fechar": "Close menu", "inicio": "Home"};</script>
+<script>window.CAELI={"ant": "Previous", "prox": "Next", "fechar": "Close", "e_nome": "Please write your name.", "e_tel": "Please enter a WhatsApp number with area code.", "menu_abrir": "Open menu", "menu_fechar": "Close menu", "inicio": "Home", "e_opcao": "Please choose an option.", "zap_form": "Hello! I found you on the website and would like to book a consultation at Caeli.\n\n*Name:* {nome}\n*WhatsApp:* {tel}\n*Interest:* {trat}\n*When I would like to start:* {quando}\n*Best time:* {hora}", "zap": "5511921137835", "idioma": "en"};</script>
 <script src="../assets/js/main.js" defer></script>
 </body>
 </html>

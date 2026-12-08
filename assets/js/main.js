@@ -274,4 +274,125 @@
   };
   lbImg.addEventListener('load', posicionarTags);
   addEventListener('resize', () => { if (lb.open) posicionarTags(); });
+
+  // link direto para uma ficha ou perfil (a página de links usa #d-implantes, #p-eliete...)
+  const abrirPeloEndereco = () => {
+    const alvo = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (alvo && alvo.tagName === 'DIALOG') {
+      abrir(alvo);
+      alvo.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search), { once: true });
+    }
+  };
+  abrirPeloEndereco();
+  addEventListener('hashchange', abrirPeloEndereco);
+
+  /* ---------- formulário qualificador (padrão GR 2) ---------- */
+  const form = $('#form');
+  if (!form) return;
+  const nome = $('#f-nome', form), tel = $('#f-tel', form);
+  const grupos = ['trat', 'quando', 'hora'];
+  const NOME_RUIM = /[^A-Za-zÀ-ÖØ-öø-ÿ'’\- ]/g;
+  const limparNome = v => v.replace(NOME_RUIM, '').replace(/ {2,}/g, ' ').replace(/^ +/, '');
+  // só dígitos; o 55 sai quando é código do país (veio com +55, ou sobra DDD + número depois dele). DDD 55 fica.
+  const digitosTel = bruto => {
+    let d = bruto.replace(/\D/g, '');
+    if (/^\s*\+\s*55/.test(bruto) || (d.startsWith('55') && d.length >= 12)) d = d.slice(2);
+    return d.replace(/^0+/, '').slice(0, 11);
+  };
+  const mascara = d => {
+    if (!d) return '';
+    if (d.length <= 2) return '(' + d;
+    const ddd = d.slice(0, 2), r = d.slice(2);
+    if (d.length <= 6) return `(${ddd}) ${r}`;
+    if (d.length <= 10) return `(${ddd}) ${r.slice(0, 4)}-${r.slice(4)}`;
+    return `(${ddd}) ${r.slice(0, 5)}-${r.slice(5)}`;
+  };
+  const telValido = d => /^[1-9][1-9]\d{8,9}$/.test(d) && (d.length === 11 ? d[2] === '9' : /[2-5]/.test(d[2]));
+  const erro = (caixa, msg) => {
+    caixa.classList.toggle('tem-erro', !!msg);
+    $('.erro', caixa).textContent = msg || '';
+    const campo = $('input:not([type="radio"])', caixa);
+    if (campo) campo.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  };
+
+  nome.addEventListener('beforeinput', e => {
+    if (e.data && e.inputType.startsWith('insert') && e.inputType !== 'insertFromPaste' && NOME_RUIM.test(e.data)) e.preventDefault();
+    NOME_RUIM.lastIndex = 0;
+  });
+  nome.addEventListener('input', () => {
+    const v = limparNome(nome.value);
+    if (v !== nome.value) { const p = nome.selectionStart - (nome.value.length - v.length); nome.value = v; nome.setSelectionRange(Math.max(0, p), Math.max(0, p)); }
+    if (nome.closest('.campo').classList.contains('tem-erro')) validarNome();
+  });
+  nome.addEventListener('paste', e => {
+    e.preventDefault();
+    const txt = limparNome((e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' '));
+    const ini = nome.selectionStart, fim = nome.selectionEnd;
+    nome.value = limparNome(nome.value.slice(0, ini) + txt + nome.value.slice(fim)).slice(0, 80);
+    const p = Math.min(ini + txt.length, nome.value.length);
+    nome.setSelectionRange(p, p);
+    nome.dispatchEvent(new Event('input'));
+  });
+
+  tel.addEventListener('beforeinput', e => {
+    if (e.inputType !== 'insertText' || !e.data) return;
+    if (/\D/.test(e.data)) { e.preventDefault(); return; }
+    // até 11 dígitos; com 55 na frente, deixa digitar o número inteiro para tirar o código do país
+    const d = tel.value.replace(/\D/g, '');
+    const limite = d.startsWith('55') ? 13 : 11;
+    if (d.length >= limite && tel.selectionStart === tel.selectionEnd) e.preventDefault();
+  });
+  const aplicarTel = bruto => {
+    tel.value = mascara(digitosTel(bruto));
+    if (tel.closest('.campo').classList.contains('tem-erro')) validarTel();
+  };
+  tel.addEventListener('input', () => aplicarTel(tel.value));
+  tel.addEventListener('paste', e => { e.preventDefault(); aplicarTel((e.clipboardData || window.clipboardData).getData('text')); });
+
+  const validarNome = () => {
+    const ok = nome.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '').length >= 2;
+    erro(nome.closest('.campo'), ok ? '' : TX.e_nome);
+    return ok;
+  };
+  const validarTel = () => {
+    const ok = telValido(digitosTel(tel.value));
+    erro(tel.closest('.campo'), ok ? '' : TX.e_tel);
+    return ok;
+  };
+  const escolhido = g => $(`input[name="${g}"]:checked`, form);
+  const validarGrupo = g => {
+    const ok = !!escolhido(g);
+    erro($(`input[name="${g}"]`, form).closest('.campo'), ok ? '' : TX.e_opcao);
+    return ok;
+  };
+  nome.addEventListener('blur', () => { if (nome.value) validarNome(); });
+  tel.addEventListener('blur', () => { if (tel.value) validarTel(); });
+  grupos.forEach(g => $$(`input[name="${g}"]`, form).forEach(r => r.addEventListener('change', () => validarGrupo(g))));
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    nome.value = limparNome(nome.value).trim();
+    aplicarTel(tel.value);
+    const oks = [validarNome(), validarTel(), ...grupos.map(validarGrupo)];
+    if (oks.includes(false)) {
+      const k = oks.indexOf(false);
+      (k === 0 ? nome : k === 1 ? tel : $(`input[name="${grupos[k - 2]}"]`, form)).focus();
+      return;
+    }
+    const d = digitosTel(tel.value);
+    const dados = { nome: nome.value, whatsapp: d, tratamento: escolhido('trat').value, quando: escolhido('quando').value, horario: escolhido('hora').value };
+    // lead na planilha (Apps Script); não espera resposta para não segurar o WhatsApp
+    if (form.dataset.planilha) {
+      const corpo = new URLSearchParams({ ...dados, idioma: TX.idioma || 'pt', pagina: location.href, data: new Date().toISOString() });
+      try { fetch(form.dataset.planilha, { method: 'POST', mode: 'no-cors', keepalive: true, body: corpo }); } catch (_) { /* segue para o WhatsApp */ }
+    }
+    const msg = TX.zap_form.replace('{nome}', dados.nome).replace('{tel}', mascara(d)).replace('{trat}', dados.tratamento)
+      .replace('{quando}', dados.quando).replace('{hora}', dados.horario);
+    const url = `https://wa.me/${TX.zap}?text=${encodeURIComponent(msg)}`;
+    const ok = $('.form__ok', form);
+    $('[data-zap-ok]', ok).href = url;
+    ok.hidden = false;
+    const w = window.open(url, '_blank');
+    if (w) w.opener = null; else location.href = url;
+  });
 })();

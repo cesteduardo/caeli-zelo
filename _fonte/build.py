@@ -17,6 +17,8 @@ from dados import T, TRATAMENTOS, ICO, ICO_ABAS, GR_ICO, TEL, ZAP, ENDERECO, MAP
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 PREVIA = '--previa' in sys.argv
 DOMINIO = 'https://cesteduardo.github.io/caeli-zelo' if PREVIA else '{{PREENCHER_DOMINIO}}'
+# endereço do Apps Script da planilha de leads (vazio = o formulário só abre o WhatsApp). Ver seo/pendencias.md
+PLANILHA = ''
 
 # fotos de resultado por área: (id, legenda pt, legenda en, orientação do antes/depois)
 AREAS = [
@@ -59,7 +61,7 @@ VISIVEIS = 10  # quantas aparecem antes do "Ver todos"
 
 # faixa de fotos do topo: arquivo, proporção, enquadramento
 FAIXA = [
-    ('dra-retrato.webp', .6667, '50% 18%'), ('res/r-7cfa64.webp', .68, '50% 30%'), ('fachada.webp', .8, '50% 50%'),
+    ('dra-retrato.webp', .6667, '50% 18%'), ('res/r-7cfa64.webp', .68, '50% 30%'), ('fachada.webp', 1.4, '50% 50%'),
     ('dra-sentada.webp', .6667, '50% 18%'), ('res/r-f7b0c4.webp', 1.08, '50% 50%'), ('res/r-63b8aa.webp', 1, '50% 50%'),
     ('res/r-a49eba.webp', 1.1, '50% 40%'),
 ]
@@ -101,6 +103,15 @@ Z = {
         'zap_msg': 'Olá! Gostaria de agendar uma avaliação na Caeli.',
         'zap_com': 'Olá! Gostaria de agendar uma avaliação com {nome} na Caeli.',
         'zap_trat': 'Olá! Gostaria de agendar uma avaliação de {trat} na Caeli.',
+        'av_h': 'Avaliação', 'av_nota': 'Responda em um minuto e continue no WhatsApp, com a mensagem pronta.',
+        'av_eb': 'Atendimento pelo WhatsApp', 'av_lado_h': 'Prefere falar direto com a clínica?',
+        'av_lado_p': 'Chame no WhatsApp ou ligue. A avaliação é o primeiro passo de qualquer tratamento.',
+        'f_quando': 'Quando você pretende começar?', 'quando': ['O quanto antes', 'Neste mês', 'Nos próximos meses', 'Só estou pesquisando'],
+        'f_hora': 'Melhor horário para falarmos', 'horas': ['Manhã', 'Tarde', 'Noite'],
+        'f_enviar': 'Enviar e abrir o WhatsApp', 'f_nota': 'Usamos seus dados só para falar com você sobre a avaliação.',
+        'f_ok_h': 'Pronto!', 'f_ok_p': 'Abrimos o WhatsApp com a sua mensagem. Se ele não abriu,', 'f_ok_link': 'toque aqui.',
+        'e_opcao': 'Escolha uma opção.',
+        'zap_form': 'Olá! Vim pelo site e quero agendar uma avaliação na Caeli.\n\n*Nome:* {nome}\n*WhatsApp:* {tel}\n*Interesse:* {trat}\n*Quando quero começar:* {quando}\n*Melhor horário:* {hora}',
     },
     'en': {
         'eyebrow': 'Caeli · Perdizes, São Paulo, Brazil', 'status': 'Consultations via WhatsApp',
@@ -135,6 +146,15 @@ Z = {
         'zap_msg': 'Hello! I would like to book a consultation at Caeli.',
         'zap_com': 'Hello! I would like to book a consultation with {nome} at Caeli.',
         'zap_trat': 'Hello! I would like to book a {trat} consultation at Caeli.',
+        'av_h': 'Consultation', 'av_nota': 'Answer in a minute and continue on WhatsApp, with your message ready.',
+        'av_eb': 'Care via WhatsApp', 'av_lado_h': 'Rather talk to the clinic directly?',
+        'av_lado_p': 'Message us on WhatsApp or call. A consultation is the first step of every treatment.',
+        'f_quando': 'When would you like to start?', 'quando': ['As soon as possible', 'This month', 'In the next few months', 'Just researching'],
+        'f_hora': 'Best time to reach you', 'horas': ['Morning', 'Afternoon', 'Evening'],
+        'f_enviar': 'Send and open WhatsApp', 'f_nota': 'We only use your details to talk to you about your consultation.',
+        'f_ok_h': 'Done!', 'f_ok_p': 'We opened WhatsApp with your message. If it did not open,', 'f_ok_link': 'tap here.',
+        'e_opcao': 'Please choose an option.',
+        'zap_form': 'Hello! I found you on the website and would like to book a consultation at Caeli.\n\n*Name:* {nome}\n*WhatsApp:* {tel}\n*Interest:* {trat}\n*When I would like to start:* {quando}\n*Best time:* {hora}',
     },
 }
 
@@ -146,6 +166,7 @@ def _logo(nome):
 LOGO_H = _logo('logo-inline-horizontal.svg')
 LOGO_V = _logo('logo-inline-vertical.svg')
 
+LAZY = ' loading="lazy"'
 SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 
 
@@ -179,9 +200,9 @@ def pagina(lg):
     outra_lang = 'en' if lg == 'pt' else 'pt-BR'
     idioma = f'<a class="idioma" href="{t["outra"]}" hreflang="{outra_lang}" lang="{outra_lang}" aria-label="{e(t["outra_nome"])}">{t["outra_rot"]}</a>'
 
-    faixa = ''.join(f'<div class="mq__item" style="--r:{p}"><img src="{r}assets/img/{arq}" alt="" decoding="async" style="object-position:{pos}"></div>' for arq, p, pos in FAIXA)
+    faixa = ''.join(f'<div class="mq__item" style="--r:{p}"><img src="{r}assets/img/{arq}" alt="" decoding="async"{LAZY if k > 1 else ""} style="object-position:{pos}"></div>' for k, (arq, p, pos) in enumerate(FAIXA))
     fatos = ''.join(f'<div><b data-conta="{n}" data-pre="{pre}" data-mil="{mil}">{pre}{int(n):,}'.replace(',', mil or ',') + f'</b>{txt}</div>' for n, pre, mil, txt in z['fatos'])
-    passos = ''.join(f'<li class="reveal"><b><i>{k + 1:02d}</i>{e(a)}</b> <span>{e(b)}</span></li>' for k, (a, b) in enumerate(z['passos']))
+    passos = ''.join(f'<li class="reveal"><i>{k + 1:02d}</i><b>{e(a)}</b><span>{e(b)}</span></li>' for k, (a, b) in enumerate(z['passos']))
 
     # índice de tratamentos + fichas
     linhas, fichas = [], []
@@ -238,6 +259,11 @@ def pagina(lg):
     d1, p1 = prof('eliete', eliete_nome, 'CRO 160065', z['eliete_role'], 'dra-sentada.webp', 1000, 1500, [z['eliete_bio']], z['eliete_tags'], '50% 22%')
     d2, p2 = prof('caio', t['caio_nome'], 'CRO 153891', z['caio_role'], 'dr-caio.webp', 838, 1045, t['caio_txt'], z['caio_tags'], '50% 30%')
 
+    def opcoes(nome, rotulo, itens):
+        ops = ''.join(f'<label class="opcao"><input type="radio" name="{nome}" value="{e(o)}"><span>{e(o)}</span></label>' for o in itens)
+        return (f'<fieldset class="campo campo--opcoes" aria-describedby="e-{nome}"><legend>{e(rotulo)}</legend>'
+                f'<div class="opcoes">{ops}</div><p class="erro" id="e-{nome}" aria-live="polite"></p></fieldset>')
+
     nav_rod = ''.join(f'<li><a href="#{i}">{e(n)}</a></li>' for i, n in z['nav'])
 
     ld = {
@@ -250,8 +276,9 @@ def pagina(lg):
         'availableService': [{'@type': 'MedicalProcedure', 'name': tr[lg]['titulo']} for tr in TRATAMENTOS],
     }
     robots = '<meta name="robots" content="noindex, nofollow">' if PREVIA else '<meta name="robots" content="index, follow, max-image-preview:large">'
-    tx = {k: t[k] for k in ('ant', 'prox', 'fechar')}
-    tx.update({'menu_abrir': z['menu_abrir'], 'menu_fechar': z['menu_fechar'], 'inicio': z['inicio']})
+    tx = {k: t[k] for k in ('ant', 'prox', 'fechar', 'e_nome', 'e_tel')}
+    tx.update({k: z[k] for k in ('menu_abrir', 'menu_fechar', 'inicio', 'e_opcao', 'zap_form')})
+    tx.update({'zap': ZAP, 'idioma': lg})
 
     return f'''<!DOCTYPE html>
 <html lang="{t['lang']}">
@@ -279,9 +306,7 @@ def pagina(lg):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{r}assets/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{r}assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap">
+<link rel="preload" href="{r}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/css/style.css">
 <script>try{{if(localStorage.getItem('caeli-zelo-tema')==='escuro')document.documentElement.dataset.tema='escuro'}}catch(_){{}}</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
@@ -312,7 +337,7 @@ def pagina(lg):
 
 <main id="conteudo">
 <header class="hero wrap" id="top" data-name="{z['inicio']}">
-  <div class="hero__fundo" aria-hidden="true"><img src="{r}assets/img/fachada.webp" alt="" width="523" height="650" fetchpriority="low"></div>
+  <div class="hero__fundo" aria-hidden="true"><img src="{r}assets/img/fachada-fundo.webp" alt="" width="640" height="456" fetchpriority="low" decoding="async"></div>
   <div class="hero__top reveal">
     <p class="eyebrow">{z['eyebrow']}</p>
     <span class="status"><i></i>{z['status']}</span>
@@ -336,12 +361,15 @@ def pagina(lg):
       <p class="eyebrow">{z['sobre_eyebrow']}</p>
       <p class="about__lead">{z['sobre_lead']} <span>{z['sobre_lead2']}</span></p>
       <p class="small">{z['sobre_txt']}</p>
-      <figure class="about__foto"><img src="{r}assets/img/atendimento.webp" alt="{e(t['alt_1'])}" width="492" height="715" loading="lazy"></figure>
+      <p class="about__assina"><img src="{r}assets/img/dra-rosto-160.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><span><b>{eliete_nome}</b>{e(z['eliete_role'].split(' · ')[0])} · CRO 160065</span></p>
     </div>
-    <div class="card steps reveal">
-      <h4>{z['como']}</h4>
-      <ol class="services">{passos}</ol>
-      <a class="btn btn--ink" href="{zap_geral}" target="_blank" rel="noopener">{z['comecar']}</a>
+    <div class="about__lado">
+      <div class="card steps reveal">
+        <h4>{z['como']}</h4>
+        <ol class="services">{passos}</ol>
+        <a class="btn btn--ink" href="{zap_geral}" target="_blank" rel="noopener">{z['comecar']}</a>
+      </div>
+      <figure class="about__foto reveal"><img src="{r}assets/img/atendimento-quadro.webp" alt="{e(t['alt_1'])}" width="488" height="557" loading="lazy" decoding="async"></figure>
     </div>
   </div>
 </section>
@@ -374,6 +402,40 @@ def pagina(lg):
     <h2 class="reveal">{z['prof_h']}<sup>02</sup></h2>
   </div>
   <div class="docs">{d1}{d2}</div>
+</section>
+
+<section class="section wrap" id="avaliacao" data-name="{z['av_h']}">
+  <div class="section__head">
+    <h2 class="reveal">{z['av_h']}</h2>
+    <p class="head__note reveal">{z['av_nota']}</p>
+  </div>
+  <div class="qualif">
+    <aside class="card qualif__lado reveal">
+      <p class="eyebrow">{z['av_eb']}</p>
+      <p class="qualif__lead">{z['av_lado_h']}</p>
+      <p class="small">{z['av_lado_p']}</p>
+      <div class="qualif__acoes">
+        <a class="btn btn--ink" href="{zap_geral}" target="_blank" rel="noopener">{ICO['zap']}{z['chamar']}</a>
+        <a class="btn btn--soft" href="tel:+5511921137835">{z['ligar']} · {TEL}</a>
+      </div>
+    </aside>
+    <form class="card form reveal" id="form" novalidate data-planilha="{PLANILHA}">
+      <div class="form__linha">
+        <div class="campo"><label for="f-nome">{t['f_nome']}</label>
+          <input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="80" placeholder="{e(t['f_nome_ph'])}" required aria-describedby="e-nome">
+          <p class="erro" id="e-nome" aria-live="polite"></p></div>
+        <div class="campo"><label for="f-tel">{t['f_tel']}</label>
+          <input id="f-tel" name="whatsapp" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="16" placeholder="{e(t['f_tel_ph'])}" required aria-describedby="e-tel">
+          <p class="erro" id="e-tel" aria-live="polite"></p></div>
+      </div>
+      {opcoes('trat', t['f_trat'], [tr[lg]['titulo'] for tr in TRATAMENTOS] + [t['f_outro']])}
+      {opcoes('quando', z['f_quando'], z['quando'])}
+      {opcoes('hora', z['f_hora'], z['horas'])}
+      <button class="btn btn--ink btn--cheio form__enviar" type="submit">{ICO['zap']}{z['f_enviar']}</button>
+      <p class="form__nota">{z['f_nota']}</p>
+      <p class="form__ok" role="status" hidden><b>{z['f_ok_h']}</b> {z['f_ok_p']} <a data-zap-ok href="{zap_geral}" target="_blank" rel="noopener">{z['f_ok_link']}</a></p>
+    </form>
+  </div>
 </section>
 
 <section class="section wrap" id="localizacao" data-name="{z['nav'][4][1]}">
@@ -444,7 +506,146 @@ def pagina(lg):
 '''
 
 
+# ---------------------------------------------------------------- links (bio do Instagram), no molde da página de links do Fuji
+def _ic(d):
+    return f'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{d}</svg>'
+
+
+LK_ICO = {
+    'form': _ic('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>'),
+    'tel': _ic('<path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/>'),
+    'dente': _ic('<path d="M12 5.2C10.4 4 8.6 3.6 7 4 4.6 4.7 3.8 7.4 4.6 10.2c.5 1.8 1 3.4 1.2 5.6.3 2.6.9 4.2 2 4.2 1.4 0 1.5-2.5 2.2-4.4.4-1 1.2-1.4 2-1.4s1.6.4 2 1.4c.7 1.9.8 4.4 2.2 4.4 1.1 0 1.7-1.6 2-4.2.2-2.2.7-3.8 1.2-5.6.8-2.8 0-5.5-2.4-6.2-1.6-.4-3.4 0-5 1.2Z"/>'),
+    'fotos': _ic('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20 16-4.5-4.5L7 19"/>'),
+    'pessoas': _ic('<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.5"/><path d="M15.6 14.6c2.6-.3 4.6 1.3 5 4.4"/>'),
+    'pino': _ic('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>'),
+    'globo': _ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5Z"/>'),
+    'seta': _ic('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+}
+
+LK = {
+    'pt': {
+        'titulo': 'Caeli · Links', 'desc': 'Todos os links da Caeli: agendar pelo WhatsApp, formulário de avaliação, tratamentos, resultados e como chegar.',
+        'bio': 'Odontologia e harmonização facial<br>Perdizes, São Paulo/SP',
+        'redes': 'Contato', 'destaque': 'Destaque', 'dest_b': 'Avaliação personalizada', 'dest_em': 'Responda em um minuto e fale no WhatsApp',
+        'g_agendar': 'Agendar', 'zap_b': 'Agendar pelo WhatsApp', 'form_b': 'Formulário de avaliação', 'form_s': 'Conte o que procura e siga no WhatsApp',
+        'ligar_b': 'Ligar para a clínica',
+        'g_trat': 'Tratamentos', 'g_clinica': 'A Caeli', 'site_b': 'Site da Caeli', 'site_s': 'Conheça a clínica',
+        'res_b': 'Resultados', 'res_s': 'Casos reais de antes e depois', 'prof_b': 'Profissionais', 'prof_s': 'Dra. Eliete Germana e Dr. Caio Freitas',
+        'mapa_b': 'Como chegar', 'zap_msg': 'Olá! Vim pelo Instagram e gostaria de agendar uma avaliação na Caeli.',
+        'idioma': 'English', 'direitos': 'Caeli',
+    },
+    'en': {
+        'titulo': 'Caeli · Links', 'desc': 'All Caeli links: book on WhatsApp, consultation form, treatments, results and directions.',
+        'bio': 'Dentistry and facial harmonization<br>Perdizes, São Paulo, Brazil',
+        'redes': 'Contact', 'destaque': 'Featured', 'dest_b': 'Personal consultation', 'dest_em': 'Answer in a minute and chat on WhatsApp',
+        'g_agendar': 'Book', 'zap_b': 'Book on WhatsApp', 'form_b': 'Consultation form', 'form_s': 'Tell us what you need and continue on WhatsApp',
+        'ligar_b': 'Call the clinic',
+        'g_trat': 'Treatments', 'g_clinica': 'About Caeli', 'site_b': 'Caeli website', 'site_s': 'Get to know the clinic',
+        'res_b': 'Results', 'res_s': 'Real before and after cases', 'prof_b': 'Team', 'prof_s': 'Dr. Eliete Germana and Dr. Caio Freitas',
+        'mapa_b': 'Directions', 'zap_msg': 'Hello! I found you on Instagram and would like to book a consultation at Caeli.',
+        'idioma': 'Português', 'direitos': 'Caeli',
+    },
+}
+
+
+def pagina_links(lg):
+    t, z, k = T[lg], Z[lg], LK[lg]
+    a = '../' if lg == 'pt' else '../../'   # raiz dos assets
+    site = '../'                            # a home no mesmo idioma
+    outra = '../en/links/' if lg == 'pt' else '../../links/'
+    url = f'{DOMINIO}/' + ('links/' if lg == 'pt' else 'en/links/')
+    zap_ig = zap(k['zap_msg'])
+    grupos = [
+        (k['g_agendar'], [
+            ('zap', k['zap_b'], TEL, zap_ig, True, 'zap'),
+            ('form', k['form_b'], k['form_s'], f'{site}#avaliacao', False, ''),
+            ('tel', k['ligar_b'], TEL, 'tel:+5511921137835', False, ''),
+        ]),
+        (k['g_clinica'], [
+            ('globo', k['site_b'], k['site_s'], site, False, ''),
+            ('fotos', k['res_b'], k['res_s'], f'{site}#resultados', False, ''),
+            ('pessoas', k['prof_b'], k['prof_s'], f'{site}#profissionais', False, ''),
+            ('pino', k['mapa_b'], z['loc_end_v'], MAPS, True, ''),
+        ]),
+        (k['g_trat'], [
+            ('dente', tr[lg]['titulo'], z['com_caio'] if QUEM.get(tr['id']) == 'caio' else z['com_eliete'], f'{site}#d-{tr["id"]}', False, '')
+            for tr in TRATAMENTOS
+        ]),
+    ]
+
+    def ico(nome):
+        return ICO['zap'] if nome == 'zap' else LK_ICO[nome]
+
+    def bloco(titulo, itens):
+        linhas = ''.join(
+            f'<li><a class="lk{" lk--" + m if m else ""}" href="{e(h)}"{" target=\"_blank\" rel=\"noopener\"" if fora else ""}>'
+            f'<span class="lk__ic">{ico(ic)}</span><span class="lk__txt"><b>{e(n)}</b><small>{e(d)}</small></span>{LK_ICO["seta"].replace("class=\"i\"", "class=\"i lk__seta\"")}</a></li>'
+            for ic, n, d, h, fora, m in itens)
+        return f'<section class="lgrupo"><h2>{e(titulo)}</h2><ul class="lgrupo__lista">{linhas}</ul></section>'
+
+    col1 = bloco(*grupos[0]) + bloco(*grupos[1])
+    col2 = bloco(*grupos[2])
+    robots = 'noindex, follow'
+    outra_lang = 'en' if lg == 'pt' else 'pt-BR'
+    return f'''<!DOCTYPE html>
+<html lang="{t['lang']}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(k['titulo'])}</title>
+<meta name="description" content="{e(k['desc'])}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#f4efe8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Caeli">
+<meta property="og:title" content="{e(k['titulo'])}">
+<meta property="og:description" content="{e(k['desc'])}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{DOMINIO}/assets/img/og.jpg">
+<link rel="icon" href="{a}assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{a}assets/img/apple-touch-icon.png">
+<link rel="preload" href="{a}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{a}assets/css/links.css">
+<script>try{{if(localStorage.getItem('caeli-zelo-tema')==='escuro')document.documentElement.dataset.tema='escuro'}}catch(_){{}}</script>
+</head>
+<body class="pg-links">
+<main class="lks">
+  <header class="lks__perfil">
+    <a class="lks__logo" href="{site}" aria-label="Caeli">{LOGO_V}</a>
+    <h1 class="lks__nome">Caeli</h1>
+    <p class="lks__bio">{k['bio']}</p>
+    <nav class="lks__redes" aria-label="{e(k['redes'])}">
+      <a href="{zap_ig}" target="_blank" rel="noopener" aria-label="WhatsApp">{ICO['zap']}</a>
+      <a href="tel:+5511921137835" aria-label="{e(k['ligar_b'])}">{LK_ICO['tel']}</a>
+      <a href="{MAPS}" target="_blank" rel="noopener" aria-label="{e(k['mapa_b'])}">{LK_ICO['pino']}</a>
+      <a href="{outra}" hreflang="{outra_lang}" lang="{outra_lang}" aria-label="{e(k['idioma'])}" class="lks__idioma">{t['outra_rot']}</a>
+    </nav>
+    <a class="lks__destaque" href="{site}#avaliacao">
+      <img src="{a}assets/img/dra-rosto-160.webp" width="160" height="160" alt="" decoding="async">
+      <span><small>{k['destaque']}</small><b>{e(k['dest_b'])}</b><em>{e(k['dest_em'])}</em></span>
+      {LK_ICO['seta']}
+    </a>
+  </header>
+  <div class="lks__colunas">
+    <div class="lks__col">{col1}</div>
+    <div class="lks__col">{col2}</div>
+  </div>
+</main>
+<footer class="lks__pe">
+  <p>© 2026 Caeli · {t['rod_resp']}</p>
+  <span class="credito">{t['credito']} <a href="https://grbrands.com.br" target="_blank" rel="noopener">{GR_ICO}<b>GR Brands</b><i>.</i></a></span>
+</footer>
+</body>
+</html>
+'''
+
+
 def main():
+    (RAIZ / 'links').mkdir(exist_ok=True)
+    (RAIZ / 'links' / 'index.html').write_text(pagina_links('pt'), encoding='utf-8')
+    (RAIZ / 'en' / 'links').mkdir(parents=True, exist_ok=True)
+    (RAIZ / 'en' / 'links' / 'index.html').write_text(pagina_links('en'), encoding='utf-8')
     (RAIZ / 'index.html').write_text(pagina('pt'), encoding='utf-8')
     (RAIZ / 'en').mkdir(exist_ok=True)
     (RAIZ / 'en' / 'index.html').write_text(pagina('en'), encoding='utf-8')
