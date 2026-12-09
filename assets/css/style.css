@@ -74,6 +74,14 @@ body{
   transition:background-color .45s var(--ease),color .45s var(--ease);
 }
 *{-webkit-tap-highlight-color:transparent}
+/* sem retângulos azuis no toque: nada clicável seleciona texto no celular; seleção, quando houver, em dourado claro */
+::selection{background:color-mix(in srgb,var(--gold) 32%,transparent);color:inherit}
+img{-webkit-user-drag:none}
+@media (hover:none),(pointer:coarse){
+  a,button,label,summary,input[type="radio"],[role="button"],[role="switch"],[data-abre],[data-lb],
+  a *,button *,label *,[data-abre] *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+}
+
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
