@@ -592,14 +592,20 @@ def pagina_links(lg):
     def bloco(titulo, itens):
         linhas = ''.join(
             f'<li><a class="lk{" lk--" + m if m else ""}" href="{e(h)}"{" target=\"_blank\" rel=\"noopener\"" if fora else ""}>'
-            f'<span class="lk__ic">{ico(ic)}</span><span class="lk__txt"><b>{e(n)}</b><small>{e(d)}</small></span>{LK_ICO["seta"].replace("class=\"i\"", "class=\"i lk__seta\"")}</a></li>'
+            f'<span class="lk__ic">{ico(ic)}</span><span class="lk__txt"><b>{e(n)}</b><small>{e(d)}</small></span>'
+            f'<span class="lk__seta">{LK_ICO["seta"]}</span></a></li>'
             for ic, n, d, h, fora, m in itens)
-        return f'<section class="lgrupo"><h2>{e(titulo)}</h2><ul class="lgrupo__lista">{linhas}</ul></section>'
+        return f'<section class="lgrupo"><h2>{e(titulo)}<sup>{len(itens):02d}</sup></h2><ul class="lgrupo__lista">{linhas}</ul></section>'
 
     col1 = bloco(*grupos[0]) + bloco(*grupos[1])
     col2 = bloco(*grupos[2])
     robots = 'noindex, follow'
     outra_lang = 'en' if lg == 'pt' else 'pt-BR'
+    tema = (f'<button type="button" class="tema" role="switch" aria-checked="false" aria-label="{e(t["tema_rot"])}" data-tema '
+            f'data-claro="{e(t["tema_claro"])}" data-escuro="{e(t["tema_escuro"])}">'
+            f'<span class="tema__trilho"><span class="tema__ico tema__ico--sol">{ICO["sol"]}</span><span class="tema__ico tema__ico--lua">{ICO["lua"]}</span>'
+            f'<span class="tema__bola"></span></span></button>')
+    fatos = ''.join(f'<div><b>{pre}{int(n):,}'.replace(',', mil or ',') + f'</b>{txt}</div>' for n, pre, mil, txt in z['fatos'])
     return f'''<!DOCTYPE html>
 <html lang="{t['lang']}">
 <head>
@@ -609,7 +615,7 @@ def pagina_links(lg):
 <meta name="description" content="{e(k['desc'])}">
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#f4efe8">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Caeli">
 <meta property="og:title" content="{e(k['titulo'])}">
@@ -623,23 +629,35 @@ def pagina_links(lg):
 <script>try{{if(localStorage.getItem('caeli-zelo-tema')==='escuro')document.documentElement.dataset.tema='escuro'}}catch(_){{}}</script>
 </head>
 <body class="pg-links">
+<header class="lks__barra">
+  <a class="brand" href="{site}" aria-label="Caeli">{LOGO_H}</a>
+  <div class="lks__acoes">
+    <a class="idioma" href="{outra}" hreflang="{outra_lang}" lang="{outra_lang}" aria-label="{e(k['idioma'])}">{t['outra_rot']}</a>
+    {tema}
+  </div>
+</header>
 <main class="lks">
-  <header class="lks__perfil">
-    <a class="lks__logo" href="{site}" aria-label="Caeli">{LOGO_V}</a>
-    <h1 class="lks__nome">Caeli</h1>
-    <p class="lks__bio">{k['bio']}</p>
-    <nav class="lks__redes" aria-label="{e(k['redes'])}">
-      <a href="{zap_ig}" target="_blank" rel="noopener" aria-label="WhatsApp">{ICO['zap']}</a>
-      <a href="tel:+5511921137835" aria-label="{e(k['ligar_b'])}">{LK_ICO['tel']}</a>
-      <a href="{MAPS}" target="_blank" rel="noopener" aria-label="{e(k['mapa_b'])}">{LK_ICO['pino']}</a>
-      <a href="{outra}" hreflang="{outra_lang}" lang="{outra_lang}" aria-label="{e(k['idioma'])}" class="lks__idioma">{t['outra_rot']}</a>
-    </nav>
+  <section class="lks__perfil">
+    <div class="lks__cartao">
+      <div class="lks__fundo" aria-hidden="true"><img src="{a}assets/img/fachada-fundo.webp" alt="" width="640" height="456" decoding="async"></div>
+      <p class="eyebrow">{z['eyebrow']}</p>
+      <h1>{t['h1']} <em>{t['h1_em']}</em></h1>
+      <p class="lks__bio">{z['lead']}</p>
+      <div class="lks__pe-cartao">
+        <div class="lks__fatos">{fatos}</div>
+        <nav class="lks__redes" aria-label="{e(k['redes'])}">
+          <a href="{zap_ig}" target="_blank" rel="noopener" aria-label="WhatsApp">{ICO['zap']}</a>
+          <a href="tel:+5511921137835" aria-label="{e(k['ligar_b'])}">{LK_ICO['tel']}</a>
+          <a href="{MAPS}" target="_blank" rel="noopener" aria-label="{e(k['mapa_b'])}">{LK_ICO['pino']}</a>
+        </nav>
+      </div>
+    </div>
     <a class="lks__destaque" href="{site}#avaliacao">
       <img src="{a}assets/img/dra-rosto-160.webp" width="160" height="160" alt="" decoding="async">
       <span><small>{k['destaque']}</small><b>{e(k['dest_b'])}</b><em>{e(k['dest_em'])}</em></span>
-      {LK_ICO['seta']}
+      <span class="lk__seta">{LK_ICO['seta']}</span>
     </a>
-  </header>
+  </section>
   <div class="lks__colunas">
     <div class="lks__col">{col1}</div>
     <div class="lks__col">{col2}</div>
@@ -649,6 +667,9 @@ def pagina_links(lg):
   <p>© 2026 Caeli · {t['rod_resp']}</p>
   <span class="credito">{t['credito']} <a href="https://grbrands.com.br" target="_blank" rel="noopener">{GR_ICO}<b>GR Brands</b><i>.</i></a></span>
 </footer>
+<script>(()=>{{const d=document.documentElement,c=document.querySelector('button[data-tema]');if(!c)return;
+const pintar=()=>{{const x=d.dataset.tema==='escuro';c.setAttribute('aria-checked',String(x));c.setAttribute('aria-label',x?c.dataset.claro:c.dataset.escuro)}};pintar();
+c.addEventListener('click',()=>{{const x=d.dataset.tema!=='escuro';if(x)d.dataset.tema='escuro';else delete d.dataset.tema;try{{localStorage.setItem('caeli-zelo-tema',x?'escuro':'claro')}}catch(_){{}}pintar()}})}})();</script>
 </body>
 </html>
 '''
