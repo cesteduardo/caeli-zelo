@@ -216,7 +216,6 @@ ul,ol{list-style:none}
 .mq{overflow:hidden;padding:8px 0 clamp(56px,8vw,110px);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .mq__track{display:flex;gap:var(--gap);width:max-content;animation:mq 80s linear infinite}
-.mq:hover .mq__track{animation-play-state:paused}
 .mq__item{position:relative;height:clamp(240px,30vw,400px);aspect-ratio:var(--r);border-radius:var(--r-lg);overflow:hidden;background:var(--surface);flex:none}
 .mq__item::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--contorno);pointer-events:none}
 .mq__item img{width:100%;height:100%;object-fit:cover}
