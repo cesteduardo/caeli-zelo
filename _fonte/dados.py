@@ -16,7 +16,7 @@ RESULTADOS = [
     ('de994c', {'pt': 'Restauração estética', 'en': 'Aesthetic restoration'}, 'h'),
     ('a49eba', {'pt': 'Aplicação de botox', 'en': 'Botox'}, 'h'),
     ('2fc278', {'pt': 'Reabilitação do sorriso', 'en': 'Smile rehabilitation'}, 'h'),
-    ('22d56b', {'pt': 'Rinomodelação', 'en': 'Non-surgical rhinoplasty'}, 'h'),
+    ('22d56b', {'pt': 'Lipoaspiração submentoniana', 'en': 'Submental liposuction'}, 'h'),
     ('959efc', {'pt': 'Facetas', 'en': 'Veneers'}, 'h'),
     ('309553', {'pt': 'Harmonização do sorriso', 'en': 'Smile harmonization'}, 'h'),
     ('6ded49', {'pt': 'Preenchimento labial', 'en': 'Lip filler'}, ''),

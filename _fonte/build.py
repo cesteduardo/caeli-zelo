@@ -39,7 +39,7 @@ RESULTADOS = [
     ('a49eba', 'harmonizacao', 'Aplicação de botox', 'Botox', 'h'),
     ('2fc278', 'restauracoes', 'Reabilitação do sorriso', 'Smile rehabilitation', 'h'),
     ('309553', 'estetica', 'Harmonização do sorriso', 'Smile harmonization', 'h'),
-    ('22d56b', 'harmonizacao', 'Rinomodelação', 'Non-surgical rhinoplasty', 'h'),
+    ('22d56b', 'harmonizacao', 'Lipoaspiração submentoniana', 'Submental liposuction', 'h'),
     ('757a9c', 'estetica', 'Estética dental', 'Cosmetic dentistry', 'h'),
     ('089851', 'implantes', 'Implantes', 'Implants', ''),
     ('bf6a92', 'restauracoes', 'Restauração estética', 'Aesthetic restoration', 'h'),
