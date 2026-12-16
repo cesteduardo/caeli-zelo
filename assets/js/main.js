@@ -392,7 +392,8 @@
   };
 
   nome.addEventListener('beforeinput', e => {
-    if (e.data && e.inputType.startsWith('insert') && e.inputType !== 'insertFromPaste' && NOME_RUIM.test(e.data)) e.preventDefault();
+    // só barra a tecla isolada; texto em bloco (preditivo, ditado, autocorreção) entra e o 'input' limpa o que não serve
+    if (e.data && e.data.length === 1 && e.inputType.startsWith('insert') && e.inputType !== 'insertFromPaste' && NOME_RUIM.test(e.data)) e.preventDefault();
     NOME_RUIM.lastIndex = 0;
   });
   nome.addEventListener('input', () => {

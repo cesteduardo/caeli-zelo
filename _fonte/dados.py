@@ -50,7 +50,7 @@ TRATAMENTOS = [
             ],
             'lista': ['Botox', 'Lip filler', 'Non-surgical rhinoplasty', 'Profile harmonization', 'Double chin liposuction'],
         },
-        'fotos': [('7cfa64', 'h'), ('22d56b', 'h'), ('a49eba', 'h'), ('63b8aa', 'h'), ('0cc716', 'v'), ('96fb9e', 'h')],
+        'fotos': [('477d1d', 'ht'), ('1081a2', 'h'), ('7cfa64', 'h'), ('22d56b', 'h'), ('a49eba', 'h'), ('63b8aa', 'h'), ('0cc716', 'v'), ('96fb9e', 'h')],
     },
     {
         'id': 'estetica', 'capa': 'f7b0c4',

@@ -323,6 +323,9 @@ ul,ol{list-style:none}
 .tag{position:absolute;z-index:2;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.9);color:#3b3027;font-size:11.5px;font-weight:600;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tag--h.tag--a{left:10px;bottom:10px}
 .tag--h.tag--d{right:10px;bottom:10px}
+/* ht: lado a lado, etiquetas no alto (quando a assinatura da foto fica embaixo) */
+.tag--ht.tag--a{left:10px;top:10px}
+.tag--ht.tag--d{right:10px;top:10px}
 .tag--v.tag--a{left:10px;top:10px}
 .tag--v.tag--d{left:10px;bottom:10px}
 

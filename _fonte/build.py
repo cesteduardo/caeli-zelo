@@ -28,7 +28,9 @@ AREAS = [
     ('implantes', {'pt': 'Implantes', 'en': 'Implants'}),
 ]
 RESULTADOS = [
+    ('477d1d', 'harmonizacao', 'Harmonização facial', 'Facial harmonization', 'ht'),
     ('5a0be2', 'harmonizacao', 'Lipo de papada', 'Double chin reduction', 'h'),
+    ('1081a2', 'harmonizacao', 'Harmonização facial', 'Facial harmonization', 'h'),
     ('7cfa64', 'harmonizacao', 'Perfiloplastia', 'Profile harmonization', 'h'),
     ('305dc7', 'estetica', 'Estética dental', 'Cosmetic dentistry', 'h'),
     ('0cc716', 'harmonizacao', 'Preenchimento labial', 'Lip filler', 'v'),
@@ -171,13 +173,41 @@ LAZY = ' loading="lazy"'
 
 def _medidas():
     """largura e altura das fotos grandes (r-*.webp), para o visor abrir já no tamanho final"""
-    import subprocess
-    out = subprocess.run(['magick', 'identify', '-format', '%t %w %h\\n', *sorted(map(str, (RAIZ / 'assets/img/res').glob('r-*.webp')))],
-                         capture_output=True, text=True, check=True).stdout
-    return {l.split()[0][2:]: (int(l.split()[1]), int(l.split()[2])) for l in out.splitlines() if l.strip()}
+    arquivos = sorted((RAIZ / 'assets/img/res').glob('r-*.webp'))
+    try:
+        from PIL import Image
+        medidas = {}
+        for a in arquivos:
+            with Image.open(a) as im:
+                medidas[a.stem[2:]] = im.size
+        return medidas
+    except ImportError:  # sem Pillow, usa o ImageMagick
+        import subprocess
+        out = subprocess.run(['magick', 'identify', '-format', '%t %w %h\\n', *map(str, arquivos)],
+                             capture_output=True, text=True, check=True).stdout
+        return {l.split()[0][2:]: (int(l.split()[1]), int(l.split()[2])) for l in out.splitlines() if l.strip()}
 
 
 MEDIDAS = _medidas()
+
+
+def _faixa():
+    """cópias leves das fotos da faixa do topo (exibidas com no máximo 400 px de altura, sempre em movimento: 640 px bastam)"""
+    from PIL import Image
+    pasta = RAIZ / 'assets/img/faixa'
+    pasta.mkdir(exist_ok=True)
+    for arq, _, _ in FAIXA:
+        origem, destino = RAIZ / 'assets/img' / arq, pasta / pathlib.Path(arq).name
+        if destino.exists() and destino.stat().st_mtime >= origem.stat().st_mtime:
+            continue
+        with Image.open(origem) as im:
+            im = im.convert('RGB')
+            if im.height > 640:
+                im = im.resize((round(im.width * 640 / im.height), 640), Image.LANCZOS)
+            im.save(destino, 'WEBP', quality=72, method=6)
+
+
+_faixa()
 SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 
 
@@ -212,7 +242,7 @@ def pagina(lg):
     outra_lang = 'en' if lg == 'pt' else 'pt-BR'
     idioma = f'<a class="idioma" href="{t["outra"]}" hreflang="{outra_lang}" lang="{outra_lang}" aria-label="{e(t["outra_nome"])}">{t["outra_rot"]}</a>'
 
-    faixa = ''.join(f'<div class="mq__item" style="--r:{p}"><img src="{r}assets/img/{arq}" alt="" decoding="async"{LAZY if k > 1 else ""} style="object-position:{pos}"></div>' for k, (arq, p, pos) in enumerate(FAIXA))
+    faixa = ''.join(f'<div class="mq__item" style="--r:{p}"><img src="{r}assets/img/faixa/{pathlib.Path(arq).name}" alt="" decoding="async"{LAZY if k > 1 else ""} style="object-position:{pos}"></div>' for k, (arq, p, pos) in enumerate(FAIXA))
     fatos = ''.join(f'<div><b data-conta="{n}" data-pre="{pre}" data-mil="{mil}">{pre}{int(n):,}'.replace(',', mil or ',') + f'</b>{txt}</div>' for n, pre, mil, txt in z['fatos'])
     passos = ''.join(f'<li class="reveal"><i>{k + 1:02d}</i><b>{e(a)}</b><span>{e(b)}</span></li>' for k, (a, b) in enumerate(z['passos']))
 
@@ -240,7 +270,7 @@ def pagina(lg):
             + f'<h4>{t["proc"]}</h4><ul class="lista">' + ''.join(f'<li>{e(i)}</li>' for i in c['lista']) + '</ul>'
             + caio
             + f'<h4>{t["casos"]}</h4><div class="grade-fotos">{fotos}</div>'
-            + f'<a class="btn btn--ink btn--cheio" href="{zap(z["zap_trat"].replace("{trat}", c["titulo"].lower() if lg == "pt" else c["titulo"]))}" target="_blank" rel="noopener">{ICO["zap"]}{t["cta"]}</a>'
+            + f'<a class="btn btn--ink btn--cheio" href="{zap(z["zap_trat"].replace("{trat}", c["titulo"].lower()))}" target="_blank" rel="noopener">{ICO["zap"]}{t["cta"]}</a>'
             f'</div><div class="dlg__pe"><span>{t["dlg_dica"]}</span><kbd>{t["esc"]}</kbd></div></dialog>')
 
     # resultados com filtros
@@ -349,7 +379,7 @@ def pagina(lg):
 
 <main id="conteudo">
 <header class="hero wrap" id="top" data-name="{z['inicio']}">
-  <div class="hero__fundo" aria-hidden="true"><img src="{r}assets/img/fachada-fundo.webp" alt="" width="640" height="456" fetchpriority="low" decoding="async"></div>
+  <div class="hero__fundo" aria-hidden="true"><img src="{r}assets/img/fachada-fundo.webp" alt="" width="420" height="299" fetchpriority="low" decoding="async"></div>
   <div class="hero__top reveal">
     <p class="eyebrow">{z['eyebrow']}</p>
     <span class="status"><i></i>{z['status']}</span>
