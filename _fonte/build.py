@@ -160,6 +160,22 @@ Z = {
     },
 }
 
+# Título de especialista: só ligue (True) depois que a especialidade em Harmonização Orofacial estiver
+# registrada no CRO-SP. Concluir a pós não basta; anunciar especialidade sem o registro é infração ética (CFO).
+ESPECIALISTA = False
+if ESPECIALISTA:
+    for _lg, _troca in {
+        'pt': [('atualmente realiza pós-graduação em Harmonização Orofacial.', 'é especialista em Harmonização Orofacial.'),  # a mais longa primeiro
+               ('e realiza pós-graduação em Harmonização Orofacial.', 'e é especialista em Harmonização Orofacial.')],
+        'en': [('and is taking a postgraduate course in Orofacial Harmonization.', 'and is a specialist in Orofacial Harmonization.'),
+               ('she is currently taking a postgraduate course in Orofacial Harmonization.', 'she is a specialist in Orofacial Harmonization.')],
+    }.items():
+        for _k in ('sobre_txt', 'eliete_bio'):
+            for _de, _para in _troca:
+                Z[_lg][_k] = Z[_lg][_k].replace(_de, _para)
+        assert not any(x in Z[_lg][_k] for _k in ('sobre_txt', 'eliete_bio') for x in ('pós-graduação', 'postgraduate')), 'texto da pós mudou: ajuste as trocas'
+
+
 def _logo(nome):
     svg = (pathlib.Path(__file__).resolve().parent / nome).read_text(encoding='utf-8')
     return svg.replace('fill="var(--ouro, #D1A541)"', 'class="ouro" fill="#D1A541"').replace('role="img" aria-label="Caeli"', 'aria-hidden="true" focusable="false"').replace('role="img" aria-label="Caeli Odontologia e Estética"', 'aria-hidden="true" focusable="false"')
