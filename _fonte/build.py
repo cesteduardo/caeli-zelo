@@ -162,7 +162,7 @@ Z = {
 
 # Título de especialista: só ligue (True) depois que a especialidade em Harmonização Orofacial estiver
 # registrada no CRO-SP. Concluir a pós não basta; anunciar especialidade sem o registro é infração ética (CFO).
-ESPECIALISTA = False
+ESPECIALISTA = True
 if ESPECIALISTA:
     for _lg, _troca in {
         'pt': [('atualmente realiza pós-graduação em Harmonização Orofacial.', 'é especialista em Harmonização Orofacial.'),  # a mais longa primeiro
