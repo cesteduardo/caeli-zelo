@@ -26,6 +26,10 @@
   const track = $('.mq__track');
   if (track) track.append(...[...track.children].map(n => n.cloneNode(true)));
 
+  // fora da tela, a faixa para (poupa bateria)
+  const faixa = $('.mq');
+  if (faixa) new IntersectionObserver(es => faixa.classList.toggle('fora', !es.at(-1).isIntersecting), { rootMargin: '100px' }).observe(faixa);
+
   // ilha: vira vidro ao rolar
   const topbar = $('#topbar');
   const onScroll = () => topbar.classList.toggle('solid', scrollY > 60);

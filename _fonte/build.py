@@ -5,6 +5,7 @@ Rode:  python3 _fonte/build.py            (site final, indexável; preencha DOMI
        python3 _fonte/build.py --previa   (prévia do GitHub Pages, com noindex)
 Textos compartilhados em _fonte/dados.py; os desta versão estão em Z, abaixo. CSS e JS em assets/.
 """
+import hashlib
 import html
 import json
 import pathlib
@@ -224,6 +225,30 @@ def _faixa():
 
 
 _faixa()
+
+
+def _miniaturas():
+    """res/m-<id>.webp: miniatura de 360 px no lado menor, para telas comuns (a t-, de 560 px, fica para as retina)"""
+    from PIL import Image
+    larguras = {}
+    for origem in sorted((RAIZ / 'assets/img/res').glob('t-*.webp')):
+        destino = origem.with_name('m-' + origem.name[2:])
+        with Image.open(origem) as im:
+            s = 360 / min(im.size)
+            menor = (round(im.width * s), round(im.height * s))
+            larguras[origem.stem[2:]] = min(im.size)
+            if not destino.exists() or destino.stat().st_mtime < origem.stat().st_mtime:
+                im.convert('RGB').resize(menor, Image.LANCZOS).save(destino, 'WEBP', quality=80, method=6)
+    return larguras
+
+
+MINI = _miniaturas()
+
+
+def versao(arq):
+    """endereço do CSS/JS com o resumo do conteúdo: mudou o arquivo, o navegador busca de novo"""
+    return f'{arq}?v={hashlib.md5((RAIZ / arq).read_bytes()).hexdigest()[:8]}'
+
 SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 
 
@@ -235,11 +260,16 @@ def zap(txt):
     return f'https://wa.me/{ZAP}?text=' + urllib.parse.quote(txt)
 
 
+# largura exibida das miniaturas (quadradas: o "w" do srcset é o lado menor da foto)
+TAM_RES = '(max-width:640px) 78vw, (max-width:900px) 31vw, (max-width:1180px) 23vw, 250px'
+TAM_FICHA = '(max-width:640px) 46vw, 180px'
+
+
 def foto(fid, ori, leg, t, r, grupo, extra=''):
     tags = (f'<span class="tag tag--a tag--{ori}">{t["antes"]}</span><span class="tag tag--d tag--{ori}">{t["depois"]}</span>') if ori else ''
     w, h = MEDIDAS.get(fid, (1080, 1080))
     return (f'<button type="button" class="foto" data-lb="{grupo}" data-src="{r}assets/img/res/r-{fid}.webp" data-w="{w}" data-h="{h}" data-ori="{ori}" data-leg="{e(leg)}" aria-label="{t["ampliar"]}: {e(leg)}"{extra}>'
-            f'<img src="{r}assets/img/res/t-{fid}.webp" alt="{e(leg)}" loading="lazy" decoding="async">{tags}</button>')
+            f'<img src="{r}assets/img/res/t-{fid}.webp" srcset="{r}assets/img/res/m-{fid}.webp 360w, {r}assets/img/res/t-{fid}.webp {MINI[fid]}w" sizes="{TAM_RES if grupo == "res" else TAM_FICHA}" alt="{e(leg)}" loading="lazy" decoding="async">{tags}</button>')
 
 
 def pagina(lg):
@@ -314,7 +344,7 @@ def pagina(lg):
                 f'</div></div><div class="dlg__pe"><span>{e(role)}</span><kbd>{t["esc"]}</kbd></div></dialog>')
 
     eliete_nome = 'Dra. Eliete Germana' if lg == 'pt' else 'Dr. Eliete Germana'
-    d1, p1 = prof('eliete', eliete_nome, 'CRO 160065', z['eliete_role'], 'dra-sentada.webp', 1000, 1500, [z['eliete_bio']], z['eliete_tags'], '50% 22%')
+    d1, p1 = prof('eliete', eliete_nome, 'CRO 160065', z['eliete_role'], 'dra-sentada.webp', 800, 1200, [z['eliete_bio']], z['eliete_tags'], '50% 22%')
     d2, p2 = prof('caio', t['caio_nome'], 'CRO 153891', z['caio_role'], 'dr-caio.webp', 838, 1045, t['caio_txt'], z['caio_tags'], '50% 30%')
 
     def opcoes(nome, rotulo, itens):
@@ -365,7 +395,7 @@ def pagina(lg):
 <link rel="icon" href="{r}assets/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{r}assets/img/apple-touch-icon.png">
 <link rel="preload" href="{r}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{r}assets/css/style.css">
+<link rel="stylesheet" href="{r}{versao("assets/css/style.css")}">
 <script>try{{if(localStorage.getItem('caeli-zelo-tema')==='escuro')document.documentElement.dataset.tema='escuro'}}catch(_){{}}</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
@@ -559,7 +589,7 @@ def pagina(lg):
 </dialog>
 
 <script>window.CAELI={json.dumps(tx, ensure_ascii=False)};</script>
-<script src="{r}assets/js/main.js" defer></script>
+<script src="{r}{versao("assets/js/main.js")}" defer></script>
 </body>
 </html>
 '''
@@ -666,7 +696,7 @@ def pagina_links(lg):
 <link rel="icon" href="{a}assets/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{a}assets/img/apple-touch-icon.png">
 <link rel="preload" href="{a}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{a}assets/css/links.css">
+<link rel="stylesheet" href="{a}{versao("assets/css/links.css")}">
 <script>try{{if(localStorage.getItem('caeli-zelo-tema')==='escuro')document.documentElement.dataset.tema='escuro'}}catch(_){{}}</script>
 </head>
 <body class="pg-links">
